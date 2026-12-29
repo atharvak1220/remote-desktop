@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Remote Desktop Viewer
+Comment=View a Mac screen over a trusted LAN using SSH
+Exec=remote-desktop-viewer
+Icon=computer
+Terminal=false
+Categories=Network;RemoteAccess;

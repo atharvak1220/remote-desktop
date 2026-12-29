@@ -1,18 +1,16 @@
 # Testing
 
-## Current evidence
+## Local evidence
 
-The pure C++ session lifecycle core has standalone tests. They were compiled with Apple Clang using C++20 and `-Wall -Wextra -Wpedantic -Werror`; the tests passed. This does not verify Qt, macOS capture, WebRTC, Ubuntu, or a network session.
+Session lifecycle tests have passed with Apple Clang 21, C++20, and warnings as errors. The GUI and LibVNCClient build has not run locally because this Mac lacks CMake, Ninja, Qt, and LibVNCClient.
 
-## First milestone checks
+## CI and Ubuntu checks
 
-1. Clean configure/build/test on macOS and Ubuntu with pinned toolchains.
-2. On the Mac, test permission grant, denial, and revocation. Capture must not start before approval.
-3. Connect a real Ubuntu 24.04 viewer and Mac host on the same LAN; verify the display appears inside the viewer window.
-4. Confirm no input is sent; disconnect from each side and verify capture stops and resources close.
-5. Test wrong/expired pairing, signaling interruption, malformed descriptions/candidates, and duplicate attempts.
-6. Record OS versions, hardware, dependency revisions, commit, commands, route, result, and limitations.
+- Build and run `ctest --preset ui` on Ubuntu 24.04 with Qt 6, LibVNCClient, Avahi, and OpenSSH packages.
+- Install the generated `.deb` in a clean Ubuntu 24.04 VM and launch the desktop entry.
+- Test service discovery with zero, one, and multiple `_rfb._tcp` services; manually entered hosts must also work.
+- Verify a wrong/unknown/changed SSH host key fails closed. Verify SSH key authentication and tunnel setup before the VNC password is sent.
+- Test valid and invalid VNC passwords, 1–8 ASCII validation, large framebuffer rejection, disconnect, server close, and SSH tunnel cleanup.
+- On a patched Mac and Ubuntu 24.04 device on the same LAN, verify the display appears and remains view-only.
 
-## Claims policy
-
-CI core passes are not app builds. A source file or successful compile is not an end-to-end connection. Report each platform and host/viewer direction as untested until a real GUI session has passed. Do not claim frame rate or latency without measurement.
+Record commit, OS versions, hardware, dependency versions, exact commands, and outcomes. CI compilation is not a two-device test. Do not claim working Mac-to-Ubuntu display until the real-device check passes.

@@ -1,4 +1,4 @@
-name: Core build and tests
+name: Core and Ubuntu viewer
 
 on:
   push:
@@ -27,3 +27,19 @@ jobs:
       - run: cmake --preset dev
       - run: cmake --build --preset dev
       - run: ctest --preset dev
+
+  ubuntu-viewer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Install viewer dependencies
+        run: sudo apt-get update && sudo apt-get install --yes cmake ninja-build pkg-config qt6-base-dev libvncserver-dev avahi-utils openssh-client
+      - run: cmake --preset ui
+      - run: cmake --build --preset ui
+      - run: ctest --preset ui
+      - run: cpack --config build/ui/CPackConfig.cmake -B build/ui
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ubuntu-24.04-viewer
+          path: build/ui/*.deb
+          if-no-files-found: error

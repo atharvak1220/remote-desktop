@@ -1,37 +1,32 @@
-# Remote Desktop
+# Remote Desktop Viewer
 
-Cross-platform remote desktop for macOS and Linux. The first milestone is a **read-only Mac-to-Ubuntu display over one trusted LAN**. Later milestones add remote input, the reverse direction, and internet connections.
+A read-only Ubuntu viewer for a Mac on the same trusted LAN. The Mac uses built-in Screen Sharing; the Ubuntu app discovers it with mDNS and carries VNC through an SSH tunnel. Internet access is deferred to a later WebRTC phase.
 
 ## Current state
 
-The session lifecycle core and tests are implemented. A minimal Qt viewer shell is now present behind the `ui` CMake preset; it has no screen capture or network transport and has not been compiled in this environment. No Mac-to-Ubuntu session has been built or verified.
+The viewer source, UI, SSH tunnel worker, and guarded framebuffer rendering are implemented. Core tests pass locally. This Mac has no Qt, CMake, Ninja, or LibVNCClient, so the Ubuntu GUI has not been compiled or run here. No two-device screen session has been verified.
+
+## Build on Ubuntu 24.04
+
+```sh
+sudo apt update
+sudo apt install cmake ninja-build pkg-config qt6-base-dev libvncserver-dev avahi-utils openssh-client
+cmake --preset ui
+cmake --build --preset ui
+ctest --preset ui
+```
+
+For Mac setup and SSH host-key verification, see [Mac to Ubuntu LAN Viewer](docs/MAC_UBUNTU_LAN_VIEWER.md).
 
 ## Project guide
 
-- [Architecture](docs/ARCHITECTURE.md): selected design and milestones.
-- [Requirements](docs/REQUIREMENTS.md): first milestone acceptance criteria and product boundaries.
-- [Security](docs/SECURITY.md): trust boundaries and security requirements.
-- [Testing](docs/TESTING.md): evidence needed for claims.
-- [Status](docs/PROJECT_STATUS.md): actual implementation and environment state.
-- [OpenCode handoff](OPENCODE_HANDOFF.md): instructions for continuing work.
-
-## Core check
-
-```sh
-cmake --preset dev
-cmake --build --preset dev
-ctest --preset dev
-```
-
-With Qt 6.12 or newer installed, configure and build the UI shell with:
-
-```sh
-cmake --preset ui
-cmake --build --preset ui
-```
-
-This tests lifecycle logic only; it does not test screen sharing.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Requirements](docs/REQUIREMENTS.md)
+- [Security](docs/SECURITY.md)
+- [Testing](docs/TESTING.md)
+- [Status](docs/PROJECT_STATUS.md)
+- [OpenCode handoff](OPENCODE_HANDOFF.md)
 
 ## License
 
-No project license has been selected. Treat the repository as all-rights-reserved until the owner chooses one.
+No project license has been selected. LibVNCClient is GPL-2.0-or-later; review obligations before distributing the app.

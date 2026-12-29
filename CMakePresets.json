@@ -11,7 +11,7 @@
     },
     {
       "name": "ui",
-      "displayName": "Qt viewer shell",
+      "displayName": "Ubuntu LAN viewer",
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/ui",
       "cacheVariables": {"REMOTE_DESKTOP_BUILD_UI": "ON"}

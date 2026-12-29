@@ -1,17 +1,28 @@
 {
   "version": 4,
   "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
-  "configurePresets": [{
-    "name": "dev",
-    "displayName": "Core development build",
-    "generator": "Ninja",
-    "binaryDir": "${sourceDir}/build/dev",
-    "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "BUILD_TESTING": "ON"}
-  }],
-  "buildPresets": [{"name": "dev", "configurePreset": "dev"}],
-  "testPresets": [{
-    "name": "dev",
-    "configurePreset": "dev",
-    "output": {"outputOnFailure": true}
-  }]
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Core development build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "BUILD_TESTING": "ON"}
+    },
+    {
+      "name": "ui",
+      "displayName": "Qt viewer shell",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/ui",
+      "cacheVariables": {"REMOTE_DESKTOP_BUILD_UI": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "dev", "configurePreset": "dev"},
+    {"name": "ui", "configurePreset": "ui"}
+  ],
+  "testPresets": [
+    {"name": "dev", "configurePreset": "dev", "output": {"outputOnFailure": true}},
+    {"name": "ui", "configurePreset": "ui", "output": {"outputOnFailure": true}}
+  ]
 }

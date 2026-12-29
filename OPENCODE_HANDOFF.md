@@ -15,9 +15,10 @@
 
 - `src/core/session_state.{h,cpp}`: pure C++ session lifecycle state machine.
 - `tests/unit/session_state_test.cpp`: lifecycle tests.
-- `CMakeLists.txt`, `CMakePresets.json`: core build only.
+- `CMakeLists.txt`, `CMakePresets.json`: core by default; opt-in Qt shell with the `ui` preset.
 - `.github/workflows/core.yml`: core test CI only.
-- No GUI, capture adapter, WebRTC code, signaling, or app package exists.
+- `src/viewer/main.cpp` is a Qt Widgets placeholder shell, enabled only with `cmake --preset ui`; it has no capture or network path and is not compiled on this machine.
+- No capture adapter, WebRTC code, signaling, or app package exists.
 - Do not claim the Mac screen is visible from Ubuntu. That has not been tested.
 
 ## Direction
@@ -27,9 +28,9 @@ The owner wants a clean restart focused on a minimal Mac-host to Ubuntu-viewer L
 ## Next work
 
 1. **Current next action:** obtain an independent security review of the mutual-TLS and out-of-band fingerprint proposal in `docs/ARCHITECTURE.md` and the checklist in `docs/SECURITY.md`. Record reviewer, commit, findings, and dispositions. Critical/high findings block network implementation.
-2. After approval, pin Qt 6 and libwebrtc revisions and document official provenance, licensing, and reproducible build steps. Do not use unverified binaries.
-3. Run the core CMake/CTest preset on macOS and Ubuntu; this workspace lacked CMake and Ninja at last check.
-4. Implement the minimal Qt shell, ScreenCaptureKit host, Ubuntu viewer, and reviewed signaling/WebRTC path. Keep host approval and OS permission; no remote input.
+2. Pin CMake/Ninja, Qt 6.12+ patch, and libwebrtc revisions with official provenance; record Qt license mode. Do not use unverified binaries.
+3. Run the core and `ui` CMake presets on macOS and Ubuntu; this workspace lacks CMake, Ninja, and Qt.
+4. Add ScreenCaptureKit host and Ubuntu frame renderer. Implement signaling/WebRTC only after the security review gate passes. Keep host approval and OS permission; no remote input.
 5. Run the two-device Mac/Ubuntu acceptance checks and record actual OS, hardware, commands, commit, and outcomes. Do not claim support before the display and teardown checks pass.
 
 ## Local test command

@@ -10,7 +10,7 @@ Show one Mac display in an Ubuntu desktop window over a trusted local network. K
 
 - **Desktop UI:** C++20 and Qt 6 on macOS and Ubuntu.
 - **macOS capture host:** ScreenCaptureKit behind a small Objective-C++ adapter. Start capture only after the host approves and macOS grants screen-recording access. Apple documents display/window capture and the required permission flow in its [ScreenCaptureKit guide](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos).
-- **Ubuntu viewer:** Qt window that renders received frames.
+- **Ubuntu viewer:** Qt Widgets window. The current shell is a placeholder; a frame renderer is not implemented.
 - **Media/transport:** pinned libwebrtc. Use WebRTC video and its DTLS-SRTP protection; do not create a custom media transport. WebRTC itself does not define signaling ([WebRTC peer connections](https://webrtc.org/getting-started/peer-connections)).
 - **LAN signaling:** Ubuntu connects to an ephemeral macOS host listener using TLS 1.3 mutual authentication. Device certificates are pinned after users verify each other's full SHA-256 certificate fingerprint out of band (QR or manual comparison). Discovery is only an address hint.
 - **Session core:** existing explicit state machine remains the lifecycle authority. Capture and transport side effects belong to a coordinator, not the UI.

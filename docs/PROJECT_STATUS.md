@@ -1,12 +1,13 @@
 # Project Status
 
 **Branch:** `main`
-**Current phase:** core-only baseline; no remote display session is implemented or verified.
+**Current phase:** non-network Qt shell scaffold; no remote display session is implemented or verified.
 
 ## Implemented
 
 - Pure C++ session lifecycle state machine and standalone tests.
 - CMake/CTest core project, `dev` preset, and macOS/Ubuntu core CI.
+- Minimal Qt Widgets viewer shell and opt-in `ui` preset (not compiled here).
 - Concise README, requirements, architecture, security, testing, status, and OpenCode handoff docs.
 - Removed unverified VNC viewer/package and duplicate planning docs.
 
@@ -14,7 +15,7 @@
 
 - Core tests previously passed with Apple Clang 21 using C++20 and warnings as errors.
 - CMake and Ninja were absent at last local check; the `dev` preset and GitHub Actions result are not verified here.
-- Qt 6 and libwebrtc are not installed. No GUI, capture, signaling, media path, or two-device test exists.
+- Qt 6 and libwebrtc are not installed. The GUI shell is source-only so far; capture, signaling, media, and two-device tests do not exist.
 
 ## Next phase plan
 
@@ -24,11 +25,11 @@ Review the proposal in `docs/ARCHITECTURE.md` and `docs/SECURITY.md`. Resolve fi
 
 ### Phase 1 — reproducible dependency baseline
 
-After the review gate, select and record exact CMake/Ninja, Qt 6, and libwebrtc revisions with official provenance. Document licensing and build commands. Configure, build, and run the current core through CMake on macOS and Ubuntu before adding app targets.
+Select and record exact CMake/Ninja, Qt 6, and libwebrtc revisions with official provenance. The UI shell currently requires Qt 6.12+; record the actual installed patch and licensing mode. Document build commands. Configure, build, and run the core and UI presets on macOS and Ubuntu. This phase does not require network implementation.
 
 ### Phase 2 — display-only application
 
-Add a minimal Qt shell, macOS ScreenCaptureKit host adapter, Ubuntu render surface, and the reviewed signaling/WebRTC path. Keep capture behind host approval and macOS permission. Do not add remote input.
+Finish the Qt shell, add the macOS ScreenCaptureKit host adapter and Ubuntu frame renderer, then implement the reviewed signaling/WebRTC path after Phase 0 passes. Keep capture behind host approval and macOS permission. Do not add remote input.
 
 ### Phase 3 — real-device acceptance
 

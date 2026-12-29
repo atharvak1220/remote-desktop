@@ -4,7 +4,7 @@ Cross-platform remote desktop for macOS and Linux. The first milestone is a **re
 
 ## Current state
 
-Only the session lifecycle core and its tests are implemented. No desktop viewer, screen capture, WebRTC transport, or Mac-to-Ubuntu session has been built or verified. The current CMake/CTest project builds the core only.
+The session lifecycle core and tests are implemented. A minimal Qt viewer shell is now present behind the `ui` CMake preset; it has no screen capture or network transport and has not been compiled in this environment. No Mac-to-Ubuntu session has been built or verified.
 
 ## Project guide
 
@@ -21,6 +21,13 @@ Only the session lifecycle core and its tests are implemented. No desktop viewer
 cmake --preset dev
 cmake --build --preset dev
 ctest --preset dev
+```
+
+With Qt 6.12 or newer installed, configure and build the UI shell with:
+
+```sh
+cmake --preset ui
+cmake --build --preset ui
 ```
 
 This tests lifecycle logic only; it does not test screen sharing.

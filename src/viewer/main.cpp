@@ -245,12 +245,15 @@ class ViewerWindow final : public QMainWindow {
                        status_->setText(message);
                        QMessageBox::warning(this, QStringLiteral("Connection failed"), message);
                      });
-    QObject::connect(worker_, &QThread::finished, this, [this] {
-      connect_->setEnabled(true);
-      disconnect_->setEnabled(false);
-      worker_->deleteLater();
-      worker_ = nullptr;
-    });
+    VncWorker* active_worker = worker_;
+    QObject::connect(active_worker, &QThread::finished, this,
+                     [this, active_worker] {
+                       if (worker_ != active_worker) return;
+                       connect_->setEnabled(true);
+                       disconnect_->setEnabled(false);
+                       active_worker->deleteLater();
+                       worker_ = nullptr;
+                     });
     worker_->start();
   }
 

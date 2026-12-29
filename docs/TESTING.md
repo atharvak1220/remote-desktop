@@ -1,0 +1,25 @@
+# Testing Strategy
+
+**Status:** Proposed. No tests exist yet.
+
+## Test layers
+
+- **Unit:** session state transitions, timers/backoff, bounded queues, input mapping/state release, protocol parsing/validation, redaction, capability detection.
+- **Integration:** two local peers, pairing and revocation, capture/render, input, host kill switch, graceful and failed teardown, signaling exchange, TURN-only routing.
+- **Failure injection:** packet loss, jitter, high latency, bandwidth cap, network change, process crash, permission denial/revocation, relay outage, duplicate request, stale/invalid/replayed messages.
+- **Fuzz:** protocol parsers, signaling messages, input records, SDP/candidate handling boundaries exposed by the app.
+- **Platform:** macOS permissions and capture/input; X11; GNOME and KDE Wayland portal paths on real graphical sessions.
+- **Security:** identity substitution, replay, revoked device, secret redaction, relay confidentiality, malformed input, dependency scan and independent review.
+- **Performance:** capture-to-render stage timing, input-to-visible-response, frame rate, drops, bitrate, CPU, memory, route type.
+
+## Required evidence per run
+
+Record source commit, build/toolchain/dependency versions, exact OS and compositor, machine/GPU, permission state, test command, outcome, logs with secrets redacted, and any deviation. A skipped platform test is reported as unvalidated, not passed.
+
+## CI proposal
+
+Use pinned macOS and Ubuntu runners for compile/unit/static checks. Add self-hosted or controlled interactive runners for real portal/X11/GPU testing where hosted CI cannot provide the required desktop session. Run sanitizers and fuzz smoke jobs on supported toolchains. Dependency scan results and artifact provenance should be retained with release evidence.
+
+## Current state
+
+There is no application code, build configuration, CI workflow, test harness, or test result. This document defines future work; it does not claim any tests pass.

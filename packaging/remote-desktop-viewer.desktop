@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Remote Desktop Viewer
+Comment=Read-only viewer for a Mac screen on your private LAN
+Exec=remote_desktop_viewer
+Terminal=false
+Categories=Network;RemoteAccess;

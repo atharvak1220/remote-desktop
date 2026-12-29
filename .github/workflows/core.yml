@@ -1,4 +1,4 @@
-name: Core build and tests
+name: Viewer build and core tests
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  core:
-    name: Core (${{ matrix.os }})
+  viewer:
+    name: Viewer (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -21,21 +21,40 @@ jobs:
       - name: Check out source
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
-      - name: Install build tools on Ubuntu
+      - name: Install dependencies on Ubuntu
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build
+          sudo apt-get install --yes cmake ninja-build pkg-config qt6-base-dev libvncserver-dev
 
-      - name: Install build tools on macOS
+      - name: Install dependencies on macOS
         if: runner.os == 'macOS'
-        run: brew install cmake ninja
+        run: brew install cmake ninja pkg-config qt libvncserver
 
       - name: Configure
-        run: cmake --preset macos-debug
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            cmake --preset macos-debug -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
+          else
+            cmake --preset macos-debug
+          fi
 
-      - name: Build
+      - name: Build viewer and tests
         run: cmake --build --preset macos-debug
 
-      - name: Test
+      - name: Test core
         run: ctest --preset macos-debug
+
+      - name: Package Ubuntu viewer
+        if: runner.os == 'Linux'
+        run: cmake --build --preset macos-debug --target package
+
+      - name: Upload Ubuntu package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: remote-desktop-viewer-ubuntu-24.04-amd64
+          path: build/macos-debug/*.deb
+          if-no-files-found: error
+          retention-days: 14

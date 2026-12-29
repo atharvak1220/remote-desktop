@@ -46,7 +46,7 @@
 | 0 | Repository and environment discovery | Complete |
 | 1 | Requirements and technical research | Drafted; primary-source checks and gaps remain |
 | 2 | Architecture design and approval | Owner authorized the initial stack and slice; remaining platform, license, pairing, deployment, and benchmark decisions stay open |
-| 3 | Minimal end-to-end vertical slice | In progress: CMake/CTest project and macOS/Ubuntu core CI added. Local direct Clang tests pass; CMake preset not run locally; Qt/libwebrtc/macOS integration not started |
+| 3 | Minimal display-only LAN slice | In progress: Qt + LibVNCClient read-only viewer source and macOS/Ubuntu build CI added; Ubuntu CPack `.deb` artifact configured. Local GUI compile and two-device display test are pending because dependencies and Ubuntu desktop are unavailable here |
 | 4 | Cross-platform integration | Not started |
 | 5 | Internet connectivity (signaling/STUN/TURN/recovery) | Not started |
 | 6 | Reliability and security hardening | Not started |
@@ -127,8 +127,8 @@ See ADRs for details. Recommendations are shown first.
 
 ## 6. Known Issues
 
-- A pure C++ session lifecycle state machine exists in `src/core/session_state.{h,cpp}` with standalone tests in `tests/unit/session_state_test.cpp`; no desktop UI or end-to-end remote session exists yet.
-- GitHub Actions core CI is configured for macOS 15 and Ubuntu 24.04; it has not run yet. Current host has Apple Clang 21 and macOS SDK 26.5. CMake, Ninja, Qt 6, and libwebrtc are not installed. `xcodebuild` cannot run with the active CommandLineTools directory. CMake/CTest files are present, but only direct Clang compilation has been verified.
+- A Qt + LibVNCClient read-only viewer exists in `src/viewer/`; it is intended to display a Mac Screen Sharing session and does not send input. It has not yet been compiled or tested end-to-end.
+- GitHub Actions is configured to build the Qt + LibVNCClient viewer on macOS 15 and Ubuntu 24.04; the latest workflow result is not yet observed. Current host has Apple Clang 21 and macOS SDK 26.5. CMake, Ninja, Qt 6, and libwebrtc are not installed. `xcodebuild` cannot run with the active CommandLineTools directory. CMake/CTest files are present, but only direct Clang compilation has been verified.
 - Linux x86_64 and Intel macOS test devices are not yet available in the known environment.
 - Default hosted signaling/TURN service does not exist; V1 internet usability for non-technical users depends on owner decision D7/D12.
 - Some vendor/version facts and platform behaviors still require primary-source confirmation and live platform validation before implementation.

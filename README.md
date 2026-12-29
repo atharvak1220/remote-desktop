@@ -1,6 +1,6 @@
 # Remote Desktop
 
-A cross-platform, secure, low-latency remote desktop application for **macOS** and **Linux** (LAN and internet), currently at the **first implementation milestone**. A pure C++ session lifecycle core and standalone tests exist; the desktop UI and media pipeline are not implemented yet.
+A cross-platform, secure, low-latency remote desktop application for **macOS** and **Linux** (LAN and internet), currently at an **experimental, read-only LAN viewer milestone**. A Qt + LibVNCClient viewer is being added for macOS Screen Sharing hosts; the full WebRTC product path remains unimplemented.
 
 - **Repository:** <https://github.com/atharvak1220/remote-desktop> (private)
 - **Status:** Phase 2 — architecture proposal awaiting project-owner approval
@@ -22,7 +22,7 @@ A normal desktop application that lets a user remotely view and control another 
 
 ## Current phase and guardrails
 
-The owner authorized starting the recommended C++20/Qt 6/libwebrtc direction with a macOS-to-macOS LAN slice. Read [OPENCODE_HANDOFF.md](OPENCODE_HANDOFF.md) for the current implementation state, tested command, and next tasks. Other open decisions remain tracked in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+The owner requested a bare-minimum same-Wi-Fi viewer for a Mac display on Ubuntu. The experimental viewer uses the Mac built-in Screen Sharing service and is read-only. CMake builds an Ubuntu `.deb` and a macOS app bundle in CI. See [docs/MAC_UBUNTU_LAN_VIEWER.md](docs/MAC_UBUNTU_LAN_VIEWER.md) for setup, build steps, and limitations. Read [OPENCODE_HANDOFF.md](OPENCODE_HANDOFF.md) for current state and test evidence. The main product architecture still targets WebRTC; this MVP does not claim that security model.
 
 - Do not implement features or out-of-scope capabilities before architecture approval.
 - Do not claim compatibility, performance, or security properties without recorded evidence.
@@ -33,6 +33,7 @@ The owner authorized starting the recommended C++20/Qt 6/libwebrtc direction wit
 | Document | Purpose |
 |---|---|
 | [OPENCODE_HANDOFF.md](OPENCODE_HANDOFF.md) | Current implementation state and continuation instructions for OpenCode |
+| [docs/MAC_UBUNTU_LAN_VIEWER.md](docs/MAC_UBUNTU_LAN_VIEWER.md) | Mac host setup and Ubuntu read-only viewer build/run guide |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | V1 scope, functional/reliability/performance/security/platform requirements, acceptance criteria |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Proposed system architecture, components, connection flow, state machines, ownership model |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security architecture, controls, key management, review requirements |

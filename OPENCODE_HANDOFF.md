@@ -6,7 +6,7 @@
 
 ## Current state
 
-The project has proposal documents in `docs/`, a pure C++ session lifecycle state machine in `src/core/session_state.{h,cpp}`, standalone tests in `tests/unit/session_state_test.cpp`, and a CMake/CTest project with a Ninja preset. The current machine has Apple Clang 21 and macOS SDK 26.5. CMake, Ninja, Qt 6, and libwebrtc were not found; `xcodebuild` is present but unusable because the active developer directory is CommandLineTools. The core tests pass when compiled directly with Clang, including a regression that requires failure teardown before the terminal failed state. No desktop window, screen capture, rendering, input injection, pairing, signaling, or WebRTC connection is implemented yet.
+The project has proposal documents in `docs/`, a pure C++ session lifecycle state machine in `src/core/session_state.{h,cpp}`, standalone tests in `tests/unit/session_state_test.cpp`, a CMake/CTest project with a Ninja preset, and a GitHub Actions core build matrix for macOS and Ubuntu. The current machine has Apple Clang 21 and macOS SDK 26.5. CMake, Ninja, Qt 6, and libwebrtc were not found; `xcodebuild` is present but unusable because the active developer directory is CommandLineTools. The core tests pass when compiled directly with Clang, including a regression that requires failure teardown before the terminal failed state. No desktop window, screen capture, rendering, input injection, pairing, signaling, or WebRTC connection is implemented yet.
 
 ## Decisions to carry forward
 
@@ -25,7 +25,7 @@ The owner authorized starting implementation with the repo recommendations: C++2
 
 1. Provision CMake 3.25+, Ninja, and Qt 6 using documented trusted packages; record exact versions and Qt license mode. The `macos-debug` CMake preset is ready, but has not been configured because CMake/Ninja are absent.
 2. Restore a full Xcode developer directory if required for Apple framework builds, then verify a clean CMake configure/build/CTest run.
-3. Add a minimal Qt app shell and connect it to the session state core.
+3. Add a minimal Qt app shell and connect it to the session state core. The CI job currently validates only the C++ core, not a desktop app.
 3. Implement the session coordinator around the pure state machine. Define owned side effects and teardown ordering before adding capture: host stop must disable input first, release held keys/buttons, stop capture, then close transport.
 4. Add the macOS capture adapter using documented ScreenCaptureKit permission flow and a client render surface. Do not start capture before host approval. Add clear permission-denial errors.
 5. Implement and test local mouse/keyboard transport and injection only after the identity/authorization design is reviewed. Never log input contents or screen frames.
@@ -34,7 +34,7 @@ The owner authorized starting implementation with the repo recommendations: C++2
 
 ## Build and test available now
 
-The CMake preset is `macos-debug` (`CMakePresets.json`, Ninja generator, CMake 3.25 minimum). Once CMake and Ninja are installed, run from the repository root:
+The CI workflow `.github/workflows/core.yml` builds/tests the core on macOS 15 and Ubuntu 24.04; it does not produce installable application packages. The CMake preset is `macos-debug` (`CMakePresets.json`, Ninja generator, CMake 3.25 minimum). Once CMake and Ninja are installed, run from the repository root:
 
 ```sh
 cmake --preset macos-debug

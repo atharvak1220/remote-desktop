@@ -16,6 +16,15 @@ Screen contents, device identity, session authorization, and future input events
 
 ## Review gates
 
-This design is not implemented or independently reviewed. Before networking code, review first-pairing UX, key storage, certificate validation, DTLS fingerprint binding, replay handling, interface binding, and rotation/revocation. Before remote input, review authorization, rate/size checks, held-key cleanup, and host stop behavior.
+This design is not implemented or independently reviewed. Before networking code, the reviewer must assess and record:
+
+1. Whether full fingerprint comparison is a usable, authenticated first-pairing ceremony; specify QR payload and manual fallback without shortening the verification value.
+2. Certificate/key algorithms, generation, storage, validation, renewal, rotation, revocation, and recovery on macOS and Ubuntu.
+3. Mutual TLS behavior and strict peer pin checks in the selected Qt TLS backend; reject fallback to unpinned or older TLS.
+4. How the accepted signaling identity binds to the exact WebRTC DTLS fingerprint and session roles, including renegotiation.
+5. Fresh session IDs, message ordering, replay/stale candidate handling, bounded parsing, timeouts, and denial-of-service limits.
+6. Host listener interface selection, firewall behavior, shutdown, and explicit approval before capture.
+
+Review outcome must name the reviewed commit, reviewer, findings, and disposition. Critical/high findings block network implementation. Before remote input, separately review authorization, rate/size checks, held-key cleanup, and host stop behavior.
 
 The removed VNC viewer must not return as a hidden fallback. LAN-only scope does not make unauthenticated signaling safe.

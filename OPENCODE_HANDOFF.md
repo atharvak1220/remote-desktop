@@ -26,12 +26,11 @@ The owner wants a clean restart focused on a minimal Mac-host to Ubuntu-viewer L
 
 ## Next work
 
-1. Inspect the current tree and run the `dev` CMake/CTest preset where CMake and Ninja are available.
-2. Get an independent security review of the proposed mutual-TLS signaling and out-of-band fingerprint pairing in `docs/ARCHITECTURE.md` and `docs/SECURITY.md`. Do not write network code before review.
-3. Pin Qt 6 and libwebrtc revisions and document trusted acquisition/build steps. Do not use unverified binaries.
-4. Implement the smallest Mac ScreenCaptureKit host and Ubuntu Qt viewer, then establish one encrypted LAN video session.
-5. Keep the host’s macOS permission prompt and explicit host approval. Do not add remote input to this milestone.
-6. Run the CI build and a two-device Mac/Ubuntu test. Record OS versions, commit, commands, and results here and in `docs/PROJECT_STATUS.md`.
+1. **Current next action:** obtain an independent security review of the mutual-TLS and out-of-band fingerprint proposal in `docs/ARCHITECTURE.md` and the checklist in `docs/SECURITY.md`. Record reviewer, commit, findings, and dispositions. Critical/high findings block network implementation.
+2. After approval, pin Qt 6 and libwebrtc revisions and document official provenance, licensing, and reproducible build steps. Do not use unverified binaries.
+3. Run the core CMake/CTest preset on macOS and Ubuntu; this workspace lacked CMake and Ninja at last check.
+4. Implement the minimal Qt shell, ScreenCaptureKit host, Ubuntu viewer, and reviewed signaling/WebRTC path. Keep host approval and OS permission; no remote input.
+5. Run the two-device Mac/Ubuntu acceptance checks and record actual OS, hardware, commands, commit, and outcomes. Do not claim support before the display and teardown checks pass.
 
 ## Local test command
 

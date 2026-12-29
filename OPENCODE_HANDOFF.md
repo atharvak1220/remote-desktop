@@ -21,7 +21,7 @@
 
 ## Truth and limits
 
-The session-state test passed with Apple Clang 21. The observed Mac (macOS 26.7.4) advertises `_rfb._tcp` and answers on loopback TCP 5900; TCP 22 refused, so Remote Login is currently off. The Ubuntu viewer has not compiled locally because CMake, Ninja, Qt, and LibVNCClient are absent. GitHub run 52562218351 failed because both viewer sources included `viewer/vnc_worker.h`, which does not match the header path. The includes now use the sibling `vnc_worker.h`. GitHub run 52565734160 then reached `vnc_worker.cpp` and found a const `QByteArray` passed to LibVNCClient's mutable `argv`; `local_address` is now mutable. CI validation of this revision is pending. No Mac-to-Ubuntu display session has passed. The app has no input path and no internet support.
+The session-state test passed with Apple Clang 21. The observed Mac (macOS 26.7.4) advertises `_rfb._tcp` and answers on loopback TCP 5900; TCP 22 refused, so Remote Login is currently off. The local Mac lacks CMake, Ninja, Qt, and LibVNCClient. GitHub run 52566123991 passed the Ubuntu viewer build, `ctest --preset ui`, and CPack, and uploaded the `ubuntu-24.04-viewer` artifact containing `remote-desktop-viewer-0.1.0-Linux.deb`. The build fixes corrected the viewer header include paths and made the VNC address buffer mutable for LibVNCClient. The package has not yet been installed or tested on an Ubuntu device, and no Mac-to-Ubuntu display session has passed. The app has no input path and no internet support.
 
 ## Next actions
 

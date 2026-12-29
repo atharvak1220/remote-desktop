@@ -28,6 +28,15 @@ ctest --preset ui
 
 Launch `build/ui/remote-desktop-viewer`.
 
+## Install the CI package
+
+The Ubuntu 24.04 package was built by [GitHub Actions run #6](https://github.com/atharvak1220/remote-desktop/actions/runs/52566123991). Download the `ubuntu-24.04-viewer` artifact and extract its ZIP. Then install and launch it:
+
+```sh
+sudo apt install ./remote-desktop-viewer-0.1.0-Linux.deb
+remote-desktop-viewer
+```
+
 ## Use
 
 Select **Find Macs**, choose the Mac advertisement, enter the macOS SSH account and VNC password, then connect. The window is view-only. If discovery fails, type the Mac hostname or LAN address. mDNS discovery and TCP 5900 must be allowed on the local network.

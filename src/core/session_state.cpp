@@ -21,7 +21,8 @@ TransitionError SessionStateMachine::Apply(SessionEvent event) noexcept {
         return TransitionError::kNone;
       }
       if (event == SessionEvent::kFatalError) {
-        state_ = SessionState::kFailed;
+        failed_while_closing_ = true;
+        state_ = SessionState::kClosing;
         return TransitionError::kNone;
       }
       break;
@@ -32,7 +33,8 @@ TransitionError SessionStateMachine::Apply(SessionEvent event) noexcept {
         return TransitionError::kNone;
       }
       if (event == SessionEvent::kNegotiationFailed || event == SessionEvent::kFatalError) {
-        state_ = SessionState::kFailed;
+        failed_while_closing_ = true;
+        state_ = SessionState::kClosing;
         return TransitionError::kNone;
       }
       if (event == SessionEvent::kDisconnect) {
@@ -47,6 +49,7 @@ TransitionError SessionStateMachine::Apply(SessionEvent event) noexcept {
         return TransitionError::kNone;
       }
       if (event == SessionEvent::kDisconnect || event == SessionEvent::kFatalError) {
+        failed_while_closing_ = event == SessionEvent::kFatalError;
         state_ = SessionState::kClosing;
         return TransitionError::kNone;
       }
@@ -58,6 +61,7 @@ TransitionError SessionStateMachine::Apply(SessionEvent event) noexcept {
         return TransitionError::kNone;
       }
       if (event == SessionEvent::kDisconnect || event == SessionEvent::kFatalError) {
+        failed_while_closing_ = event == SessionEvent::kFatalError;
         state_ = SessionState::kClosing;
         return TransitionError::kNone;
       }
@@ -65,7 +69,7 @@ TransitionError SessionStateMachine::Apply(SessionEvent event) noexcept {
 
     case SessionState::kClosing:
       if (event == SessionEvent::kTeardownComplete) {
-        state_ = SessionState::kClosed;
+        state_ = failed_while_closing_ ? SessionState::kFailed : SessionState::kClosed;
         return TransitionError::kNone;
       }
       break;

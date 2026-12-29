@@ -21,7 +21,7 @@
 | Host OS | macOS 26.7.4 (Darwin 25.6.0), arm64, Apple A18 Pro |
 | Display | Built-in Liquid Retina 2408×1506 |
 | Compilers | Apple clang 21.0.0 (`clang++` present); Swift 6.3.3; Command Line Tools SDKs including macOS 26.5 |
-| Xcode build tools | `xcodebuild` is available; full IDE presence is not established |
+| Xcode build tools | `/usr/bin/xcodebuild` exists but fails because active developer directory is CommandLineTools; full Xcode is not selected |
 | Missing toolchain | CMake, Ninja, Qt, libwebrtc/depot_tools, Rust/Cargo, Node/npm, Go, Homebrew, GitHub CLI (`gh`), `coturn` |
 | Python | 3.9.6 (system); existing venv in unrelated repo |
 | Git/GitHub | Git 2.50.1; HTTPS credentials via osxkeychain with `repo` scope; GitHub API reachable and repo created |
@@ -46,7 +46,7 @@
 | 0 | Repository and environment discovery | Complete |
 | 1 | Requirements and technical research | Drafted; primary-source checks and gaps remain |
 | 2 | Architecture design and approval | Owner authorized the initial stack and slice; remaining platform, license, pairing, deployment, and benchmark decisions stay open |
-| 3 | Minimal end-to-end vertical slice | In progress: pure C++ session state machine and standalone tests; Qt/libwebrtc/macOS integration not started |
+| 3 | Minimal end-to-end vertical slice | In progress: CMake/CTest project added; pure C++ state machine tests pass via direct Clang. CMake preset not run; Qt/libwebrtc/macOS integration not started |
 | 4 | Cross-platform integration | Not started |
 | 5 | Internet connectivity (signaling/STUN/TURN/recovery) | Not started |
 | 6 | Reliability and security hardening | Not started |
@@ -128,7 +128,7 @@ See ADRs for details. Recommendations are shown first.
 ## 6. Known Issues
 
 - A pure C++ session lifecycle state machine exists in `src/core/session_state.{h,cpp}` with standalone tests in `tests/unit/session_state_test.cpp`; no desktop UI or end-to-end remote session exists yet.
-- Current host has Apple Clang and `xcodebuild`; CMake, Ninja, Qt 6, and libwebrtc are not installed. The core test currently compiles directly with Clang.
+- Current host has Apple Clang 21 and macOS SDK 26.5. CMake, Ninja, Qt 6, and libwebrtc are not installed. `xcodebuild` cannot run with the active CommandLineTools directory. CMake/CTest files are present, but only direct Clang compilation has been verified.
 - Linux x86_64 and Intel macOS test devices are not yet available in the known environment.
 - Default hosted signaling/TURN service does not exist; V1 internet usability for non-technical users depends on owner decision D7/D12.
 - Some vendor/version facts and platform behaviors still require primary-source confirmation and live platform validation before implementation.

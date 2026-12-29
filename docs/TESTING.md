@@ -22,4 +22,4 @@ Use pinned macOS and Ubuntu runners for compile/unit/static checks. Add self-hos
 
 ## Current state
 
-The pure C++ session lifecycle core has a standalone test executable at `tests/unit/session_state_test.cpp`. It passes with Apple Clang using `-std=c++20 -Wall -Wextra -Wpedantic -Werror`. There is not yet a CMake build, Qt app, CI workflow, or end-to-end remote session. See `OPENCODE_HANDOFF.md` for the exact command and limits of this result.
+The pure C++ session lifecycle core has a standalone test executable at `tests/unit/session_state_test.cpp`. It passes with Apple Clang using `-std=c++20 -Wall -Wextra -Wpedantic -Werror`, including failure-to-teardown behavior. A CMake/CTest project and Ninja preset now exist, but CMake and Ninja are not installed, so that build path has not been run. There is not yet a Qt app, CI workflow, or end-to-end remote session. See `OPENCODE_HANDOFF.md` for commands and limits.

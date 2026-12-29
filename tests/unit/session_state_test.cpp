@@ -52,9 +52,19 @@ void TestNegotiationFailureIsTerminal() {
   SessionStateMachine machine;
   Apply(machine, SessionEvent::kRequest, SessionState::kAwaitingHostApproval);
   Apply(machine, SessionEvent::kApprove, SessionState::kNegotiating);
-  Apply(machine, SessionEvent::kNegotiationFailed, SessionState::kFailed);
+  Apply(machine, SessionEvent::kNegotiationFailed, SessionState::kClosing);
+  Apply(machine, SessionEvent::kTeardownComplete, SessionState::kFailed);
   Check(machine.Apply(SessionEvent::kRequest) == TransitionError::kInvalidEventForState,
         "failed session cannot be reused");
+}
+
+void TestFatalErrorRequiresTeardown() {
+  SessionStateMachine machine;
+  Apply(machine, SessionEvent::kRequest, SessionState::kAwaitingHostApproval);
+  Apply(machine, SessionEvent::kApprove, SessionState::kNegotiating);
+  Apply(machine, SessionEvent::kNegotiationSucceeded, SessionState::kConnected);
+  Apply(machine, SessionEvent::kFatalError, SessionState::kClosing);
+  Apply(machine, SessionEvent::kTeardownComplete, SessionState::kFailed);
 }
 
 void TestInvalidEventsDoNotChangeState() {
@@ -74,6 +84,7 @@ int main() {
   TestHostRejectionClosesWithoutNegotiation();
   TestReconnectCanRestoreSession();
   TestNegotiationFailureIsTerminal();
+  TestFatalErrorRequiresTeardown();
   TestInvalidEventsDoNotChangeState();
   std::cout << "All session state tests passed.\n";
 }

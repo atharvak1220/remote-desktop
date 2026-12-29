@@ -2,11 +2,11 @@
 
 **Updated:** 2026-12-29
 **Repository:** `atharvak1220/remote-desktop` (private), branch `main`
-**Starting baseline:** `d4024a9` — initial architecture proposal and project docs
+**Starting baseline:** `cb5c6b4` — initial session lifecycle core and OpenCode handoff
 
 ## Current state
 
-The project has proposal documents in `docs/` and the first implementation of a pure C++ session lifecycle state machine in `src/core/session_state.{h,cpp}` with a standalone test executable in `tests/unit/session_state_test.cpp`. The current machine has Apple Clang and `xcodebuild`; CMake, Ninja, Qt 6, and libwebrtc were not found. The core can be compiled and tested directly with Clang. No desktop window, screen capture, rendering, input injection, pairing, signaling, or WebRTC connection is implemented yet.
+The project has proposal documents in `docs/`, a pure C++ session lifecycle state machine in `src/core/session_state.{h,cpp}`, standalone tests in `tests/unit/session_state_test.cpp`, and a CMake/CTest project with a Ninja preset. The current machine has Apple Clang 21 and macOS SDK 26.5. CMake, Ninja, Qt 6, and libwebrtc were not found; `xcodebuild` is present but unusable because the active developer directory is CommandLineTools. The core tests pass when compiled directly with Clang, including a regression that requires failure teardown before the terminal failed state. No desktop window, screen capture, rendering, input injection, pairing, signaling, or WebRTC connection is implemented yet.
 
 ## Decisions to carry forward
 
@@ -23,8 +23,9 @@ The owner authorized starting implementation with the repo recommendations: C++2
 
 ## Immediate next tasks
 
-1. Run the session-state test command below and inspect the state graph against the approved lifecycle. Add CMake when the prerequisite is available, without changing the public transition behavior without updating tests/docs.
-2. Bootstrap pinned CMake/Ninja and Qt 6, record exact versions and Qt licensing mode, and add a clean-checkout build for a minimal macOS app shell.
+1. Provision CMake 3.25+, Ninja, and Qt 6 using documented trusted packages; record exact versions and Qt license mode. The `macos-debug` CMake preset is ready, but has not been configured because CMake/Ninja are absent.
+2. Restore a full Xcode developer directory if required for Apple framework builds, then verify a clean CMake configure/build/CTest run.
+3. Add a minimal Qt app shell and connect it to the session state core.
 3. Implement the session coordinator around the pure state machine. Define owned side effects and teardown ordering before adding capture: host stop must disable input first, release held keys/buttons, stop capture, then close transport.
 4. Add the macOS capture adapter using documented ScreenCaptureKit permission flow and a client render surface. Do not start capture before host approval. Add clear permission-denial errors.
 5. Implement and test local mouse/keyboard transport and injection only after the identity/authorization design is reviewed. Never log input contents or screen frames.
@@ -33,7 +34,15 @@ The owner authorized starting implementation with the repo recommendations: C++2
 
 ## Build and test available now
 
-From the repository root:
+The CMake preset is `macos-debug` (`CMakePresets.json`, Ninja generator, CMake 3.25 minimum). Once CMake and Ninja are installed, run from the repository root:
+
+```sh
+cmake --preset macos-debug
+cmake --build --preset macos-debug
+ctest --preset macos-debug
+```
+
+Until then, the direct compiler command below remains verified. From the repository root:
 
 ```sh
 clang++ -std=c++20 -Wall -Wextra -Wpedantic -Werror \
@@ -56,4 +65,4 @@ This validates only the lifecycle state core. It is not an app build or an end-t
 
 ## Known blockers
 
-Qt 6, CMake, Ninja, and libwebrtc are not installed on the observed host. Linux and Intel Mac test systems are not identified. The first macOS-to-macOS app integration milestone is therefore blocked on installing and pinning the UI/media toolchain; the standalone C++ core remains buildable with the available compiler.
+Qt 6, CMake, Ninja, and libwebrtc are not installed on the observed host; the active developer directory does not provide usable `xcodebuild`. Linux and Intel Mac test systems are not identified. The first macOS-to-macOS app integration milestone is therefore blocked on installing and pinning the UI/media toolchain; the standalone C++ core remains buildable with the available compiler.

@@ -56,6 +56,7 @@ class SessionStateMachine final {
 
  private:
   SessionState state_ = SessionState::kIdle;
+  bool failed_while_closing_ = false;
 };
 
 }  // namespace remote_desktop::core

@@ -28,7 +28,7 @@ The architecture recommendation is:
 | App cryptography | To be finalized in ADR-0004 | Established library only (for example OpenSSL or libsodium plus an established PAKE implementation); see [SECURITY.md](SECURITY.md) |
 | Signaling/rendezvous server | Go (current stable, pinned) | Small authenticated HTTPS/WSS service; standard library TLS/crypto; minimal dependencies |
 | TURN/STUN | coturn | Self-hostable; TLS/TCP 443 fallback; short-lived HMAC credentials |
-| Build/deps | CMake presets, Ninja, pinned dependency manifest | Exact manager (vcpkg vs Conan vs vendored pinned sources) and libwebrtc acquisition strategy require a build spike + ADR |
+| Build/deps | CMake presets, Ninja, pinned dependency manifest | `CMakePresets.json` now defines a Ninja debug core build; Qt and libwebrtc acquisition remain to be pinned and recorded |
 | Tests | GoogleTest/GoogleMock (core/media/net), Qt Test (UI), Go `testing`, libFuzzer | Plus integration harness, failure injection, benchmarks |
 | CI | GitHub Actions | macOS arm64 (and Intel where available), Ubuntu; self-hosted/lab machines for Wayland/X11/GPU/perf tests |
 

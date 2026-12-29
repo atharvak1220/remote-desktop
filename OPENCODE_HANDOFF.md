@@ -27,7 +27,7 @@ The owner wants a clean restart focused on a minimal Mac-host to Ubuntu-viewer L
 ## Next work
 
 1. Inspect the current tree and run the `dev` CMake/CTest preset where CMake and Ninja are available.
-2. Resolve and record the signaling/peer-authentication design before implementing networking. The LAN session still needs a secure way to bind the approved peer to the WebRTC DTLS fingerprint.
+2. Get an independent security review of the proposed mutual-TLS signaling and out-of-band fingerprint pairing in `docs/ARCHITECTURE.md` and `docs/SECURITY.md`. Do not write network code before review.
 3. Pin Qt 6 and libwebrtc revisions and document trusted acquisition/build steps. Do not use unverified binaries.
 4. Implement the smallest Mac ScreenCaptureKit host and Ubuntu Qt viewer, then establish one encrypted LAN video session.
 5. Keep the host’s macOS permission prompt and explicit host approval. Do not add remote input to this milestone.

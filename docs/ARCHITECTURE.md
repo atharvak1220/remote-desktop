@@ -12,18 +12,19 @@ Show one Mac display in an Ubuntu desktop window over a trusted local network. K
 - **macOS capture host:** ScreenCaptureKit behind a small Objective-C++ adapter. Start capture only after the host approves and macOS grants screen-recording access. Apple documents display/window capture and the required permission flow in its [ScreenCaptureKit guide](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos).
 - **Ubuntu viewer:** Qt window that renders received frames.
 - **Media/transport:** pinned libwebrtc. Use WebRTC video and its DTLS-SRTP protection; do not create a custom media transport. WebRTC itself does not define signaling ([WebRTC peer connections](https://webrtc.org/getting-started/peer-connections)).
-- **LAN signaling:** a short-lived host session to exchange offer/answer and ICE candidates. The exact peer-authentication and DTLS fingerprint binding must be reviewed before networking code is written.
+- **LAN signaling:** Ubuntu connects to an ephemeral macOS host listener using TLS 1.3 mutual authentication. Device certificates are pinned after users verify each other's full SHA-256 certificate fingerprint out of band (QR or manual comparison). Discovery is only an address hint.
 - **Session core:** existing explicit state machine remains the lifecycle authority. Capture and transport side effects belong to a coordinator, not the UI.
 
 ## Connection outline
 
 1. Mac user starts a share and approves the session.
-2. Ubuntu user selects/enters the Mac’s LAN address and completes the agreed pairing check.
-3. Authenticated signaling exchanges session descriptions and ICE candidates.
-4. WebRTC establishes the peer transport; the Mac sends display frames; Ubuntu renders them.
-5. Either side can disconnect; host stop immediately ends capture and transport.
+2. The devices complete first-time, out-of-band certificate fingerprint verification; each stores the other's identity in its OS credential store.
+3. Ubuntu connects to the host's TLS 1.3 mutual-authenticated signaling listener. Both sides check the peer certificate against the stored fingerprint.
+4. The authenticated signaling channel carries a fresh session ID, roles, offer/answer, ICE candidates, and the WebRTC DTLS certificate fingerprints. Reject stale or mismatched session state.
+5. WebRTC establishes the peer transport; the Mac sends display frames; Ubuntu renders them.
+6. Either side can disconnect; host stop immediately ends capture and transport.
 
-The pairing method, exact LAN signaling mechanism, and peer-identity binding remain open architecture details. Do not substitute an unauthenticated TCP exchange or trust discovery alone.
+This is a design proposal, not implemented or independently reviewed. First pairing must fail closed if users cannot compare fingerprints over a trusted out-of-band path. Never accept a new key silently or trust mDNS/IP discovery as identity. Details of certificate format, OS key-store APIs, rotation, and revocation remain implementation decisions.
 
 ## Platform plan
 
@@ -34,7 +35,7 @@ The pairing method, exact LAN signaling mechanism, and peer-identity binding rem
 ## Why this architecture
 
 - Native capture APIs respect OS permissions and avoid asking VNC to serve as the product transport.
-- WebRTC provides established media transport, ICE, and encrypted media channels. It still needs authenticated signaling and peer identity binding; encryption alone does not prove the peer is the intended device ([RFC 8827](https://www.rfc-editor.org/rfc/rfc8827.html)).
+- WebRTC provides established media transport, ICE, and encrypted media channels. Its security guidance warns that signaling must protect DTLS fingerprints or peers need independent identity verification ([RFC 8827](https://www.rfc-editor.org/rfc/rfc8827.html)). TLS 1.3 is the proposed signaling protection ([RFC 8446](https://datatracker.ietf.org/doc/rfc8446/)).
 - LAN-only first keeps signaling and failure cases smaller. STUN/TURN and internet rendezvous come later.
 
 ## Explicitly deferred

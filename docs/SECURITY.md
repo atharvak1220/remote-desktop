@@ -2,22 +2,20 @@
 
 ## Assets and boundaries
 
-Screen contents, device identity, session authorization, and future input events are sensitive. LAN discovery and signaling are untrusted until authenticated. The host OS and vetted cryptographic implementations are trusted.
+Screen contents, device identity, session authorization, and future input events are sensitive. LAN discovery is untrusted address metadata. The signaling channel is trusted only after mutual TLS authentication against an already-paired device identity.
 
-## Controls required for the first session
+## Proposed first-session design
 
-- Host explicitly approves each session. Capture starts only after approval and OS permission.
-- Bind the approved peer identity and fresh session context to the WebRTC DTLS identity/fingerprint. The chosen signaling/pairing scheme is an implementation blocker until independently reviewed.
-- Use WebRTC DTLS-SRTP for media and DTLS-secured data channels if data is added later. Never claim a relay or signaling service cannot substitute a peer without the identity-binding design and tests.
-- Bind LAN signaling only as narrowly as the selected design permits; do not expose public listener ports or add port-forwarding instructions.
-- Stop capture and close the peer connection on host stop, permission loss, or teardown.
-- Validate all network-controlled sizes and states. Bound queues and connection deadlines.
-- Do not log frames, passwords, pairing codes, tokens, or keyboard content.
-
-## Architecture recheck
-
-The former VNC MVP is removed from the active architecture. VNC compatibility can be convenient on a private LAN, but it was not built/tested and does not meet the intended peer-authenticated WebRTC design. Do not reintroduce it as a hidden fallback.
+- Each installation generates a device key and certificate using a vetted platform crypto API. Keep its private key in the OS credential store; exact APIs and certificate profile require implementation review.
+- First pairing is an explicit two-way exchange of full SHA-256 certificate fingerprints using QR or manual comparison over a trusted out-of-band path. Store the verified peer fingerprint. If users cannot compare fingerprints securely, abort; do not silently trust a first connection.
+- For each session, the Mac opens a short-lived TLS 1.3 mutual-authenticated signaling listener on the selected LAN interface. Both peers check the presented certificate against the stored fingerprint. Close the listener on session end. Do not add a public listener or port-forwarding flow.
+- Carry a fresh session ID, role, offer/answer, ICE candidates, and WebRTC DTLS fingerprints only inside the authenticated signaling channel. Bind messages to that session and reject repeats, stale state, unexpected roles, and changed peer identities.
+- Host explicitly approves each session. Start capture only after host approval and macOS permission. Close capture, signaling, and peer transport on stop or permission loss.
+- WebRTC media uses DTLS-SRTP; all data channels use DTLS. Secure signaling is still necessary because altered SDP fingerprints can substitute a peer ([RFC 8827](https://www.rfc-editor.org/rfc/rfc8827.html)). TLS 1.3 is specified in [RFC 8446](https://datatracker.ietf.org/doc/rfc8446/).
+- Bound message sizes, rates, queues, and deadlines. Do not log frames, private keys, fingerprints, pairing material, tokens, or keyboard content.
 
 ## Review gates
 
-Before session networking: independent review of peer authentication, signaling transcript, DTLS fingerprint binding, and replay handling. Before adding remote input: explicit permission model, bounds/rate checks, held-key cleanup, and host kill-switch tests.
+This design is not implemented or independently reviewed. Before networking code, review first-pairing UX, key storage, certificate validation, DTLS fingerprint binding, replay handling, interface binding, and rotation/revocation. Before remote input, review authorization, rate/size checks, held-key cleanup, and host stop behavior.
+
+The removed VNC viewer must not return as a hidden fallback. LAN-only scope does not make unauthenticated signaling safe.

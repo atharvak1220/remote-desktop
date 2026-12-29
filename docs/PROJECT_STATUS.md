@@ -22,8 +22,8 @@
 
 ## Open implementation decisions
 
-1. Secure LAN signaling and pairing method, including binding the peer identity to the DTLS fingerprint.
-2. Pinned libwebrtc acquisition/build method and exact Qt version/license mode.
-3. macOS minimum version and Ubuntu release/build target.
+1. **Proposed, pending review:** TLS 1.3 mutual-authenticated LAN signaling; device certificate fingerprints are paired by explicit out-of-band comparison. SDP and DTLS fingerprints travel only in that authenticated channel. See `docs/ARCHITECTURE.md` and `docs/SECURITY.md`.
+2. Pin libwebrtc acquisition/build method and exact Qt version/license mode.
+3. Set macOS minimum version and Ubuntu release/build target.
 
-Do not start session networking until item 1 has a reviewed design. Do not claim Mac-to-Ubuntu support until the test in `docs/TESTING.md` passes.
+No network code exists. Do not implement signaling until independent security review approves pairing and fingerprint binding. Do not claim Mac-to-Ubuntu support until the test in `docs/TESTING.md` passes.

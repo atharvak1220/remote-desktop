@@ -22,4 +22,4 @@ Use pinned macOS and Ubuntu runners for compile/unit/static checks. Add self-hos
 
 ## Current state
 
-There is no application code, build configuration, CI workflow, test harness, or test result. This document defines future work; it does not claim any tests pass.
+The pure C++ session lifecycle core has a standalone test executable at `tests/unit/session_state_test.cpp`. It passes with Apple Clang using `-std=c++20 -Wall -Wextra -Wpedantic -Werror`. There is not yet a CMake build, Qt app, CI workflow, or end-to-end remote session. See `OPENCODE_HANDOFF.md` for the exact command and limits of this result.

@@ -1,7 +1,7 @@
 # Project Status and Management
 
 **Last updated:** 2026-12-29
-**Phase:** Phase 0 complete; Phase 1/2 proposal documents drafted and pending verification/owner review; **no implementation approved yet**.
+**Phase:** Phase 3 started. The owner authorized the proposed C++20/Qt 6/libwebrtc stack and macOS-to-macOS LAN slice; the end-to-end slice is not complete.
 
 ---
 
@@ -10,7 +10,7 @@
 ### 1.1 Repository
 
 - Created new GitHub repository `atharvak1220/remote-desktop` on 2026-12-29 (private, default branch `main`), cloned locally at `/Users/krishshah/programming/remote-desktop`.
-- The repository was empty at creation. All contents currently present are documentation created for this proposal.
+- The repository started empty. It now contains proposal documentation plus an initial session lifecycle core, standalone tests, and the OpenCode handoff.
 - A pre-existing local repository (`/Users/krishshah/programming/PDF-AI`) is unrelated and was not modified.
 - No existing architecture, code, tests, CI, or license exists to preserve.
 
@@ -21,7 +21,7 @@
 | Host OS | macOS 26.7.4 (Darwin 25.6.0), arm64, Apple A18 Pro |
 | Display | Built-in Liquid Retina 2408×1506 |
 | Compilers | Apple clang 21.0.0 (`clang++` present); Swift 6.3.3; Command Line Tools SDKs including macOS 26.5 |
-| Xcode IDE | Not installed (`xcodebuild` unavailable; CLT only) |
+| Xcode build tools | `xcodebuild` is available; full IDE presence is not established |
 | Missing toolchain | CMake, Ninja, Qt, libwebrtc/depot_tools, Rust/Cargo, Node/npm, Go, Homebrew, GitHub CLI (`gh`), `coturn` |
 | Python | 3.9.6 (system); existing venv in unrelated repo |
 | Git/GitHub | Git 2.50.1; HTTPS credentials via osxkeychain with `repo` scope; GitHub API reachable and repo created |
@@ -45,8 +45,8 @@
 |---|---|---|
 | 0 | Repository and environment discovery | Complete |
 | 1 | Requirements and technical research | Drafted; primary-source checks and gaps remain |
-| 2 | Architecture design and approval | **Draft documents present; independent review and project-owner decision pending** |
-| 3 | Minimal end-to-end vertical slice | Blocked on Phase 2 approval |
+| 2 | Architecture design and approval | Owner authorized the initial stack and slice; remaining platform, license, pairing, deployment, and benchmark decisions stay open |
+| 3 | Minimal end-to-end vertical slice | In progress: pure C++ session state machine and standalone tests; Qt/libwebrtc/macOS integration not started |
 | 4 | Cross-platform integration | Not started |
 | 5 | Internet connectivity (signaling/STUN/TURN/recovery) | Not started |
 | 6 | Reliability and security hardening | Not started |
@@ -93,14 +93,14 @@ See ADRs for details. Recommendations are shown first.
 
 | ID | Decision | Recommendation | Alternatives / consequence |
 |---|---|---|---|
-| D1 | Desktop stack | C++20 + Qt 6 + libwebrtc + native platform code (ObjC++/C++) | Rust + Qt/libwebrtc FFI (safer language, heavier integration); Electron (fast UI, higher CPU/memory and weaker native control); Flutter (native plugins, media pipeline less direct); native per-OS UIs (highest effort) |
+| D1 | Desktop stack | **Approved to start implementation:** C++20 + Qt 6 + libwebrtc + native platform code (ObjC++/C++) | Rust + Qt/libwebrtc FFI (safer language, heavier integration); Electron (fast UI, higher CPU/memory and weaker native control); Flutter (native plugins, media pipeline less direct); native per-OS UIs (highest effort) |
 | D2 | Signaling/rendezvous server stack | Go (small authenticated WSS/REST service) + self-hosted coturn | Rust (memory safety, smaller ecosystem familiarity); managed TURN for ops simplicity (recurring cost/vendor dependency); no server (impossible for general internet NAT traversal) |
-| D3 | Desktop transport | WebRTC (libwebrtc) with DTLS-SRTP + SCTP DataChannels, ICE/STUN/TURN | RFB/VNC over TLS (no NAT traversal, weaker adaptive media); custom QUIC/WebTransport (must build congestion/media/security stack — rejected); proprietary protocol (interop/maintenance/security review burden) |
+| D3 | Desktop transport | **Approved for implementation direction:** WebRTC/libwebrtc; internet signaling and TURN remain later milestones | RFB/VNC over TLS (no NAT traversal, weaker adaptive media); custom QUIC/WebTransport (must build congestion/media/security stack — rejected); proprietary protocol (interop/maintenance/security review burden) |
 | D4 | macOS minimum | macOS 14 Sonoma+ (Apple Silicon + supported Intel) | macOS 13 adds older hardware but shorter security support and older ScreenCaptureKit behavior; macOS 15 narrows reach; verify with platform tests |
 | D5 | Linux baseline | x86_64; Ubuntu 24.04+/Debian 12+/Fedora current; X11 + GNOME/KDE Wayland portals; ARM64 evaluated | Broad distro claims unsupported without test hardware; wlroots portal support may be partial |
 | D6 | Repo visibility / license / product name | Keep private until V1 gate; choose license before public release; product name TBD | Public now risks premature exposure; no license blocks external contribution |
 | D7 | Default infrastructure model | Self-hostable signaling + coturn; app supports configurable endpoints; operator/domain TBD | A hosted default service is required for non-technical users; needs domain, TLS certs, abuse/rate-limit operations, cost approval |
-| D8 | Multi-display scope | Single selectable display per session in V1; multi-display later | Multi-display layout in V1 increases protocol/render/input-mapping complexity and risk |
+| D8 | First slice display scope | **Approved for initial slice:** one selected display; broader V1 multi-display policy remains open | Multi-display layout in V1 increases protocol/render/input-mapping complexity and risk |
 | D9 | Pairing UX | Short-lived QR payload + short manual code protected by SPAKE2 (established library); host approval on both flows; camera QR scanning optional/deferred | Camera scanning adds platform permission/dependency work; manual-only weaker UX; high-entropy codes avoid PAKE but are less user-friendly |
 | D10 | Unattended access policy | Per-device opt-in only, off by default, visible indicator; macOS may need Apple-approved `persistent-content-capture` entitlement for some VNC behavior (verify before promising) | Enabling globally weakens safety; entitlement request adds Apple approval dependency |
 | D11 | Performance baseline hardware and targets | Define reference Mac (Apple Silicon available) + Linux x86_64 hardware; validate provisional targets in PERFORMANCE.md | Without fixed reference hardware, benchmark claims are not comparable |
@@ -127,19 +127,20 @@ See ADRs for details. Recommendations are shown first.
 
 ## 6. Known Issues
 
-- No application code, build system, CI, or tests exist yet (by design at this gate).
-- Build toolchain for selected stack is not installed on the discovery host.
+- A pure C++ session lifecycle state machine exists in `src/core/session_state.{h,cpp}` with standalone tests in `tests/unit/session_state_test.cpp`; no desktop UI or end-to-end remote session exists yet.
+- Current host has Apple Clang and `xcodebuild`; CMake, Ninja, Qt 6, and libwebrtc are not installed. The core test currently compiles directly with Clang.
 - Linux x86_64 and Intel macOS test devices are not yet available in the known environment.
 - Default hosted signaling/TURN service does not exist; V1 internet usability for non-technical users depends on owner decision D7/D12.
 - Some vendor/version facts and platform behaviors still require primary-source confirmation and live platform validation before implementation.
 
 ## 7. Technical Debt
 
-- None recorded yet (no code).
+- The standalone lifecycle test uses a small local assertion harness; integrate it with the selected test framework after the pinned build toolchain is established.
+- The state machine currently models lifecycle only; timeout/backoff policy, peer identity, authorization side effects, and capture/input ownership remain to be implemented and tested.
 
 ## 8. Release Checklist (V1)
 
-- [ ] Architecture and open decisions approved; ADRs accepted
+- [ ] Remaining architecture decisions for each milestone approved; applicable ADRs accepted
 - [ ] Requirements traceability to tests and review evidence
 - [ ] Full automated test suite (unit, integration, failure injection, fuzzing, dependency scan) green
 - [ ] Platform compatibility evidence recorded for macOS arm64/Intel and Linux x86_64 X11/GNOME Wayland/KDE Wayland

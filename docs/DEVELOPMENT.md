@@ -1,6 +1,6 @@
 # Development Guide
 
-**Status:** Proposed process and toolchain for the post-approval implementation phases. No code or build files exist yet.
+**Status:** Proposed workflow; Phase 3 implementation has started. See [OPENCODE_HANDOFF.md](../OPENCODE_HANDOFF.md) for current commands and implementation status.
 **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [adr/](adr/)
 
 ---
@@ -48,15 +48,15 @@ C++ memory-safety risk is managed with modern C++ ownership rules, bounds-safe t
 
 ## 3. Development Environment
 
-### 3.1 Discovery Host (Observed 2026-12-29)
+### 3.1 Discovery Host (Observed 2026-12-29; refresh before toolchain installation)
 
 - macOS 26.7.4 (Darwin 25.6.0), arm64 Apple A18 Pro, 2408×1506 display.
 - Apple clang 21.0.0 and Command Line Tools SDKs present; Swift 6.3.3; Python 3.9.6.
-- **Not installed:** full Xcode/xcodebuild, CMake, Ninja, Qt, depot_tools/libwebrtc, Rust, Node, Go, Homebrew, `gh`, `coturn`.
+- **Observed available:** Apple Clang and `xcodebuild`. **Not found:** CMake, Ninja, Qt, depot_tools/libwebrtc, Rust, Node, Go, Homebrew, `gh`, `coturn`. Verify these observations before installing dependencies.
 - GitHub HTTPS credentials work (repository created); Git 2.50.1.
 - No Linux or Intel Mac test environment was found.
 
-### 3.2 Bootstrap Prerequisites (Before Phase 3)
+### 3.2 Bootstrap Prerequisites (Before Qt/libwebrtc integration)
 
 macOS build/development host:
 

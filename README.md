@@ -1,6 +1,6 @@
 # Remote Desktop
 
-A cross-platform, secure, low-latency remote desktop application for **macOS** and **Linux** (LAN and internet), currently in the **architecture and requirements phase**. No application code has been written yet.
+A cross-platform, secure, low-latency remote desktop application for **macOS** and **Linux** (LAN and internet), currently at the **first implementation milestone**. A pure C++ session lifecycle core and standalone tests exist; the desktop UI and media pipeline are not implemented yet.
 
 - **Repository:** <https://github.com/atharvak1220/remote-desktop> (private)
 - **Status:** Phase 2 — architecture proposal awaiting project-owner approval
@@ -22,7 +22,7 @@ A normal desktop application that lets a user remotely view and control another 
 
 ## Current phase and guardrails
 
-This repository currently contains **documentation only**. Per the engineering workflow, implementation begins only after the project owner approves the architecture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the decisions listed in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+The owner authorized starting the recommended C++20/Qt 6/libwebrtc direction with a macOS-to-macOS LAN slice. Read [OPENCODE_HANDOFF.md](OPENCODE_HANDOFF.md) for the current implementation state, tested command, and next tasks. Other open decisions remain tracked in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 - Do not implement features or out-of-scope capabilities before architecture approval.
 - Do not claim compatibility, performance, or security properties without recorded evidence.
@@ -32,6 +32,7 @@ This repository currently contains **documentation only**. Per the engineering w
 
 | Document | Purpose |
 |---|---|
+| [OPENCODE_HANDOFF.md](OPENCODE_HANDOFF.md) | Current implementation state and continuation instructions for OpenCode |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | V1 scope, functional/reliability/performance/security/platform requirements, acceptance criteria |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Proposed system architecture, components, connection flow, state machines, ownership model |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security architecture, controls, key management, review requirements |
@@ -46,7 +47,7 @@ This repository currently contains **documentation only**. Per the engineering w
 
 ## Environment observations (2026-12-29)
 
-Discovery ran on macOS 26.7.4 (Darwin 25.6.0, arm64 / Apple A18 Pro) with Apple clang 21, Swift 6.3.3, and Python 3.9.6 available. Node.js, Rust, CMake, Homebrew, Go, Xcode (full IDE), and the GitHub CLI were not installed. The selected stack's toolchain will therefore need to be installed and pinned in a bootstrap step before implementation. This is documented in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Discovery ran on macOS 26.7.4 (Darwin 25.6.0, arm64 / Apple A18 Pro) with Apple clang 21, Swift 6.3.3, and Python 3.9.6 available. Node.js, Rust, CMake, Homebrew, and Go were not found; `xcodebuild` is available, but full Xcode IDE presence was not established. The selected stack's toolchain will therefore need to be installed and pinned in a bootstrap step before implementation. This is documented in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 

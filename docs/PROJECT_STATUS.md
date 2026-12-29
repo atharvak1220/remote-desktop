@@ -15,7 +15,7 @@
 
 - Session-state tests pass with Apple Clang 21 and C++20 warnings as errors.
 - The current local Mac is macOS 26.7.4. Its loopback TCP 5900 returned an RFB banner and Bonjour advertised `_rfb._tcp`; loopback TCP 22 refused connections, so Remote Login is off. CMake, Ninja, Qt, LibVNCClient, and Avahi tools are not installed here.
-- GitHub run 52562218351 exposed a missing viewer header include in `main.cpp`; both viewer source includes now reference the sibling header. The fix has not yet been compiled. No Debian artifact exists until CI succeeds.
+- GitHub run 52562218351 exposed a missing viewer header include in `main.cpp`; both viewer source includes now reference the sibling header. Run 52565734160 then found `local_address.data()` was const when passed to LibVNCClient; it is now mutable. The updated code has not yet been compiled. No Debian artifact exists until CI succeeds.
 - No real Mac-to-Ubuntu session has been tested.
 
 ## Next checks

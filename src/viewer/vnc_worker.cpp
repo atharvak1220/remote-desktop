@@ -202,7 +202,7 @@ void VncWorker::run() {
   client->format.greenShift = 8;
   client->format.blueShift = 0;
 
-  const QByteArray local_address =
+  QByteArray local_address =
       QByteArray("127.0.0.1:") + QByteArray::number(local_port);
   char program[] = "remote-desktop-viewer";
   char* argv[] = {program, local_address.data(), nullptr};

@@ -1,4 +1,4 @@
-#include "viewer/vnc_worker.h"
+#include "vnc_worker.h"
 
 #include <rfb/rfbclient.h>
 

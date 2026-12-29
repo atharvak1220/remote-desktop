@@ -21,7 +21,7 @@
 
 ## Truth and limits
 
-The session-state test passed with Apple Clang 21. The observed Mac (macOS 26.7.4) advertises `_rfb._tcp` and answers on loopback TCP 5900; TCP 22 refused, so Remote Login is currently off. The Ubuntu viewer has not compiled here because CMake, Ninja, Qt, and LibVNCClient are absent. No Mac-to-Ubuntu display session has passed. The app has no input path and no internet support.
+The session-state test passed with Apple Clang 21. The observed Mac (macOS 26.7.4) advertises `_rfb._tcp` and answers on loopback TCP 5900; TCP 22 refused, so Remote Login is currently off. The Ubuntu viewer has not compiled locally because CMake, Ninja, Qt, and LibVNCClient are absent. GitHub run 52562218351 failed because both viewer sources included `viewer/vnc_worker.h`, which does not match the header path. The includes now use the sibling `vnc_worker.h`; CI validation is pending. No Mac-to-Ubuntu display session has passed. The app has no input path and no internet support.
 
 ## Next actions
 
